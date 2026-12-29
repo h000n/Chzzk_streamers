@@ -1,49 +1,51 @@
-name: Daily data update
-
+name: Validate and update dashboard
 on:
-  schedule:
-    - cron: "0 21 * * *"      # UTC 21:00 = 한국 시간 매일 06:00
-  workflow_dispatch:           # Actions 탭에서 수동 실행
+  workflow_dispatch:
   push:
-    paths:                     # result.xlsx 를 올리면 즉시 반영
-      - "result.xlsx"
-      - "collect_data.py"
+    branches: [main]
+    paths: [dashboard.js, result.xlsx, collect_data.py, test_collect_data.py, requirements.txt, .github/workflows/daily_update.yml]
+  pull_request:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: daily-update
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  update:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: python collect_data.py --output "$RUNNER_TEMP/preview.json"
+      - run: node --check dashboard.js
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Build data.json
-        run: python collect_data.py
-
-      - name: Commit and push
+  update:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    concurrency: dashboard-main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python collect_data.py
+      - name: Commit changed rows or source metadata
         run: |
+          git add data.json
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json index.html
-          if git diff --cached --quiet; then
-            echo "변경 사항이 없습니다."
-          else
-            git commit -m "chore: update data.json ($(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST'))"
-            git pull --rebase origin "${{ github.ref_name }}"
-            git push
-          fi
+          git commit -m "chore: sync dashboard with result.xlsx"
+          git push origin HEAD:main

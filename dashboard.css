@@ -1,0 +1,28 @@
+.btn { display:inline-flex; align-items:center; gap:.375rem; border:1px solid #cbd5e1; background:#fff; color:#334155;
+       border-radius:.625rem; padding:.4rem .75rem; font-size:.8125rem; cursor:pointer; }
+.btn:hover { background:#f1f5f9; }
+.card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.field { border:1px solid #cbd5e1; border-radius:.5rem; padding:.35rem .6rem; font-size:.8125rem; background:#fff; color:inherit; }
+.fav-btn { background:none; border:0; cursor:pointer; font-size:1.05rem; line-height:1; color:#cbd5e1; }
+.fav-btn.on { color:#f59e0b; }
+#table tbody tr { cursor:pointer; }
+table.dataTable thead th { white-space:nowrap; }
+@media (max-width: 640px) {
+  .dt-container .dt-layout-row { flex-direction:column; align-items:stretch; gap:.5rem; }
+}
+
+/* 다크 모드 */
+html.dark .btn { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+html.dark .btn:hover { background:#273449; }
+html.dark .card { background:#1e293b; border-color:#334155; box-shadow:none; }
+html.dark .field, html.dark .dt-container .dt-input { background:#0f172a; border-color:#334155; color:#e2e8f0; }
+html.dark .dt-container, html.dark table.dataTable, html.dark table.dataTable th, html.dark table.dataTable td { color:#e2e8f0; }
+html.dark table.dataTable > thead > tr > th, html.dark table.dataTable > thead > tr > td { border-bottom-color:#475569; }
+html.dark table.dataTable > tbody > tr > * { background-color:transparent; box-shadow:none !important; border-color:#334155; }
+html.dark table.dataTable > tbody > tr:hover > * { background-color:rgba(148,163,184,.12); }
+html.dark .dt-container .dt-paging .dt-paging-button { color:#e2e8f0 !important; }
+html.dark .dt-container .dt-paging .dt-paging-button.current { background:#334155 !important; border-color:#475569 !important; }
+html.dark .dt-container .dt-paging .dt-paging-button.disabled { color:#64748b !important; }
+html.dark .dt-container .dt-info { color:#94a3b8; }
+html.dark .fav-btn { color:#475569; }
+html.dark .fav-btn.on { color:#fbbf24; }
