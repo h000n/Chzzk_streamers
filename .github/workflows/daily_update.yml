@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [dashboard.js, result.xlsx, collect_data.py, test_collect_data.py, requirements.txt, .github/workflows/daily_update.yml]
+    paths: [dashboard.js, dashboard.test.js, result.xlsx, collect_data.py, test_collect_data.py, requirements.txt, .github/workflows/daily_update.yml]
   pull_request:
 
 permissions:
@@ -22,6 +22,7 @@ jobs:
       - run: python -m unittest -v
       - run: python collect_data.py --output "$RUNNER_TEMP/preview.json"
       - run: node --check dashboard.js
+      - run: node --test dashboard.test.js
 
   update:
     needs: test

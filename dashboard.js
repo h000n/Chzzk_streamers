@@ -291,10 +291,12 @@ function scheduleRefresh() {
 // ------------------------------------------------------------ CSV 내보내기
 function exportCsv() {
   const rows = state.table.rows({ search: "applied", order: "applied" }).data().toArray();
+  // 앞쪽 공백·제어 문자·서식 문자는 검사할 때만 건너뛴다. 탭과 개행은 그 자체도 보호한다.
+  const formulaPrefix = /^[\s\p{Cc}\p{Cf}]*[\t\r\n=+@＝＋＠－-]/u;
   const q = (v) => {
     if (isEmpty(v)) return "";
     let s = String(v);
-    if (typeof v === "string" && /^[=+@]/.test(s)) s = "'" + s;  // 엑셀 수식 실행 방지
+    if (typeof v === "string" && formulaPrefix.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const lines = [state.columns.map(q).join(",")]
